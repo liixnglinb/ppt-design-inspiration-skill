@@ -1,8 +1,10 @@
 # PPT 设计灵感
 
-让 Agent 根据听众、材料和播放方式选择 PPT 做法。适合从零制作演示、改进已有页面，也能按集号查一项技法。
+让 Agent 主动查阅 287 条 PPT 设计笔记，选出适合当前材料的做法，落实到画面并验收。用户无需记住集号。制作可放映的新稿时，默认先设计一段能讲清内容的主体动效。静态交付则使用适合印刷或阅读的构图、图像与数据技法。
 
-**[技能入口](SKILL.md)　[287 条索引](references/逐条索引.md)　[同一份材料的三种做法](references/briefs.md)　[下载两页平滑示例](assets/focus.pptx)**
+**[技能入口](SKILL.md)　[287 条索引](references/逐条索引.md)　[创意分镜拆解](references/creative.md)　[下载八页视差实验](assets/parallax.pptx)**
+
+打开《月亮为什么跟着我走？》，在支持平滑切换的 PowerPoint 中从头放映。第 2 → 3 页先盯住月亮，第 7 → 8 页再盯住树梢。两次移动方向相反，近景总是移动得更远。第 5 → 6 页用固定的两个观察点解释原因。
 
 ## 直接使用
 
@@ -14,13 +16,15 @@ git clone https://github.com/liixnglinb/ppt-design-inspiration-skill.git "$HOME/
 
 重新启动 Codex 后，在新对话中试用。
 
+> 用 $ppt-design-inspiration 做一份给摄影社看的四页 PPT。用同一张站台照片，演示裁切怎样改变故事。交付可编辑文件和放映预览。
+
 > 用 $ppt-design-inspiration 把附件改成面向评委的 6 页答辩 PPT，含封面，限时 4 分钟。请用一张可编辑的图讲清核心结果，保留原始数据和局限，最后交付 PPTX。
 
 > 用 $ppt-design-inspiration 只重做第 4 页。参考第 11 集做改造前后对比，照片别拉伸，保留其他页面和备注。
 
 > 用 $ppt-design-inspiration 参考第 175 集，做两页可编辑的焦点切换，让观众先注意周二，再看周三。使用平滑，告诉我哪些效果已经实际验证。
 
-示例文件使用虚构的图书馆观测数据。打开后从第一页放映并翻页，观察下划线如何从周二移到周三。选择窗格里的 `!!focus` 是两页对应的对象。可直接替换文字、调整配色，或按[案例说明](references/briefs.md)改成单页。
+[两页基础练习](assets/focus.pptx)使用虚构的图书馆观测数据，适合测试 `!!focus` 下划线的平滑配对。另见[同一份材料的三种做法](references/briefs.md)。
 
 ## 如何选方法
 
@@ -37,7 +41,7 @@ git clone https://github.com/liixnglinb/ppt-design-inspiration-skill.git "$HOME/
 ```sh
 python scripts/find.py 第149集 287
 python scripts/find.py 卡片 高亮
-python scripts/pptx.py check assets/focus.pptx --expect 2
+python scripts/pptx.py check assets/parallax.pptx --moves "3:!!近松" "3:!!雪山"
 ```
 
 多个集号一起查，文字关键词须同时命中。已有排好两态的本地 PPTX，可按照[动效说明](references/motion.md#morph)为指定页写入平滑，输出为新文件。检查脚本只能读取文件结构，仍需看导出结果并在目标软件试播。

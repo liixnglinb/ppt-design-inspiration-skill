@@ -45,13 +45,35 @@ def markers(root):
         if name.startswith("!!"):
             if not name[2:].strip() or name in names:
                 raise ValueError(f"Invalid or duplicate Morph name: {name}")
-            names[name] = kind
+            names[name] = (kind, shape)
     return names
 
 
 def pairs(before, after):
-    return sorted(k for k in before if before[k] in ("sp", "pic")
-                  and before[k] == after.get(k))
+    return sorted(k for k in before if before[k][0] in ("sp", "pic")
+                  and k in after and before[k][0] == after[k][0])
+
+
+def bounds(shape):
+    transform = shape.find("p:spPr/a:xfrm", NS)
+    if transform is not None:
+        offset, extent = transform.find("a:off", NS), transform.find("a:ext", NS)
+        if offset is not None and extent is not None:
+            return tuple(int(v) for v in (offset.attrib["x"], offset.attrib["y"],
+                                          extent.attrib["cx"], extent.attrib["cy"]))
+    raise ValueError("Missing explicit position or size")
+
+
+def check_move(page, name, previous, current, common):
+    if name not in common:
+        raise ValueError(f"Slide {page}: missing matched shape or picture {name}")
+    before, after = bounds(previous[name][1]), bounds(current[name][1])
+    if before == after:
+        raise ValueError(f"Slide {page}: unchanged position and size for {name}")
+    # Office drawing units (914400 EMU/in) expressed at 96 pixels/in.
+    delta = " ".join(f"{key}={(b-a)/9525:+.2f}" for key, a, b in
+                     zip(("dx", "dy", "dw", "dh"), before, after))
+    print(f"  {page-1}->{page} {name} {delta} px")
 
 
 def transition(xml, ms):
@@ -78,6 +100,14 @@ def run(args):
         raise ValueError("Expected .pptx")
     write = args.command == "morph"
     pages = set(args.to if write else args.expect)
+    moves = {}
+    if not write:
+        for value in args.moves:
+            number, _, name = value.partition(":")
+            if not number.isdecimal() or not name.startswith("!!") or not name[2:].strip():
+                raise ValueError("Expected PAGE:!!name for --moves")
+            moves.setdefault(int(number), []).append(name)
+        pages.update(moves)
     with ZipFile(args.source) as src:
         if len(src.namelist()) != len(set(src.namelist())):
             raise ValueError("Duplicate package parts")
@@ -109,6 +139,8 @@ def run(args):
                 counts = [len(slide.findall(".//" + tag, NS)) for tag in ("p:pic", "a:tbl", "c:chart")]
                 print(f"{i}: text={texts} pictures={counts[0]} tables={counts[1]} "
                       f"charts={counts[2]} morph={has_morph} pairs={common}")
+                for name in moves.get(i, []):
+                    check_move(i, name, previous, current, common)
             previous = current
         if write:
             if args.output.suffix.lower() != ".pptx" or not 1 <= args.ms <= 60000:
@@ -132,6 +164,8 @@ def main():
     check = commands.add_parser("check", help="List slide objects and transitions")
     check.add_argument("source", type=Path)
     check.add_argument("--expect", type=int, nargs="+", default=[], help="Required Morph target pages")
+    check.add_argument("--moves", nargs="+", default=[], metavar="PAGE:!!name",
+                       help="Require Morph and changed position or size for each named object")
     morph = commands.add_parser("morph", help="Add Morph between prepared slides")
     morph.add_argument("source", type=Path)
     morph.add_argument("output", type=Path)

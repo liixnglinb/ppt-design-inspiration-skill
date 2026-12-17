@@ -1,4 +1,4 @@
-"""Behavior checks using the bundled, editable two-state presentation."""
+"""Behavior checks using the bundled, editable presentations."""
 import re
 import subprocess
 import sys
@@ -41,6 +41,18 @@ class PresentationTest(unittest.TestCase):
     def invoke(self, *args, ok=True):
         result = subprocess.run([sys.executable, SCRIPT, *args], capture_output=True)
         self.assertEqual(result.returncode == 0, ok, result.stderr)
+        return result.stdout.decode("utf-8")
+
+    def test_subject_motion(self):
+        deck = ROOT / "assets/parallax.pptx"
+        report = self.invoke("check", deck, "--expect", "2", "3", "4", "5", "6", "7", "8",
+                             "--moves", "2:!!观测窗", "3:!!近松", "3:!!湖岸与灯火",
+                             "3:!!雪山", "6:!!两条视线", "8:!!近松")
+        for label in ("!!观测窗 dx=-2745.00", "!!近松 dx=-780.00", "!!湖岸与灯火 dx=-210.00",
+                      "!!雪山 dx=-66.00", "!!两条视线 dx=+0.00 dy=-288.00", "!!近松 dx=+780.00"):
+            self.assertIn(label, report)
+        for invalid in ("3:!!月亮", "3:!!观测窗", "9:!!近松", "!!近松"):
+            self.invoke("check", deck, "--moves", invalid, ok=False)
 
     def test_round_trip_in_presentation_order(self):
         self.invoke("check", SAMPLE, "--expect", "2")
