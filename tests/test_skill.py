@@ -1,0 +1,106 @@
+"""Behavior checks using the bundled, editable two-state presentation."""
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLE = ROOT / "assets/focus.pptx"
+SCRIPT = ROOT / "scripts/pptx.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+from find import entries, search
+from pptx import NS, slide_paths
+
+
+class LibraryTest(unittest.TestCase):
+    def test_index(self):
+        rows = list(entries())
+        self.assertEqual([i for i, _, _ in rows], list(range(1, 288)))
+        self.assertTrue(all(note and tip for _, note, tip in rows))
+        self.assertEqual([r.split()[0] for r in search(["第149集、287"])], ["149", "287"])
+        self.assertTrue(any(r.startswith("104 ") for r in search(["卡片", "高亮"])))
+        self.assertFalse(list(search(["288"])))
+
+    def test_local_links(self):
+        for file in [ROOT / "SKILL.md", ROOT / "README.md", *ROOT.glob("references/*.md")]:
+            for link in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf-8")):
+                if "://" in link:
+                    continue
+                name, _, anchor = link.partition("#")
+                target = file.parent / name
+                self.assertTrue(target.is_file(), link)
+                if anchor:
+                    self.assertIn(f'id="{anchor}"', target.read_text(encoding="utf-8"), link)
+
+
+class PresentationTest(unittest.TestCase):
+    def invoke(self, *args, ok=True):
+        result = subprocess.run([sys.executable, SCRIPT, *args], capture_output=True)
+        self.assertEqual(result.returncode == 0, ok, result.stderr)
+
+    def test_round_trip_in_presentation_order(self):
+        self.invoke("check", SAMPLE, "--expect", "2")
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "起始页.pptx"
+            out = Path(tmp) / "演示.pptx"
+            with ZipFile(SAMPLE) as src, ZipFile(source, "w") as dst:
+                # Reverse the presentation order. The target is now slide1.xml.
+                for item in src.infolist():
+                    data = src.read(item)
+                    if item.filename == "ppt/presentation.xml":
+                        doc = ET.fromstring(data)
+                        slides = doc.find("p:sldIdLst", NS)
+                        slides[:] = list(reversed(slides))
+                        data = ET.tostring(doc)
+                    dst.writestr(item, data)
+            original = source.read_bytes()
+            self.invoke("check", source, "--expect", "2", ok=False)
+            self.invoke("morph", source, out, "--to", "2", "--ms", "950")
+            self.assertEqual(original, source.read_bytes())
+            self.invoke("check", out, "--expect", "2")
+            with ZipFile(source) as before, ZipFile(out) as after:
+                target = slide_paths(before)[1]
+                self.assertEqual(before.namelist(), after.namelist())
+                self.assertEqual([n for n in before.namelist() if before.read(n) != after.read(n)], [target])
+                slide = ET.fromstring(after.read(target))
+                self.assertIsNotNone(slide.find(".//p:transition/m:morph", NS))
+                self.assertIsNotNone(slide.find(".//p:transition/p:fade", NS))
+                self.assertEqual(slide.find(".//p:transition", NS).get(
+                    "{http://schemas.microsoft.com/office/powerpoint/2010/main}dur"), "950")
+            saved = out.read_bytes()
+            self.invoke("morph", source, out, "--to", "2", ok=False)
+            self.assertEqual(saved, out.read_bytes())
+
+    def test_invalid_targets_never_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out.pptx"
+            for target in ("1", "2", "3"):
+                # First page, already configured page, nonexistent page.
+                self.invoke("morph", SAMPLE, out, "--to", target, ok=False)
+                self.assertFalse(out.exists())
+
+    def test_missing_or_ambiguous_pairs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.pptx"
+            out = Path(tmp) / "out.pptx"
+            for duplicate in (False, True):
+                with ZipFile(SAMPLE) as src, ZipFile(source, "w") as dst:
+                    target = slide_paths(src)[1]
+                    for item in src.infolist():
+                        data = src.read(item)
+                        if item.filename == target:
+                            doc = ET.fromstring(data)
+                            doc.remove(doc.find("{http://schemas.openxmlformats.org/markup-compatibility/2006}AlternateContent"))
+                            for prop in doc.findall(".//p:cNvPr", NS):
+                                if duplicate and prop.get("name") == "Title":
+                                    prop.set("name", "!!focus")
+                                if not duplicate and prop.get("name") == "!!focus":
+                                    prop.set("name", "!!unknown")
+                            data = ET.tostring(doc)
+                        dst.writestr(item, data)
+                self.invoke("morph", source, out, "--to", "2", ok=False)
+                self.assertFalse(out.exists())

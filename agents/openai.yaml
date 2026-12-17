@@ -1,0 +1,4 @@
+interface:
+  display_name: "PPT 设计灵感"
+  short_description: "从 287 条设计笔记中选取版式、图像与动效方法，制作和改进可编辑演示文稿"
+  default_prompt: "请用 $ppt-design-inspiration 根据我的材料制作一份可编辑的 PPT，按听众选择版式，并在交付前逐页检查。"
