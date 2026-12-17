@@ -26,8 +26,11 @@ class LibraryTest(unittest.TestCase):
         self.assertFalse(list(search(["288"])))
 
     def test_local_links(self):
-        for file in [ROOT / "SKILL.md", ROOT / "README.md", *ROOT.glob("references/*.md")]:
-            for link in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf-8")):
+        for file in [ROOT / "SKILL.md", *ROOT.glob("README*.md"), *ROOT.glob("references/*.md")]:
+            body = file.read_text(encoding="utf-8")
+            links = re.findall(r"\]\(([^)]+)\)", body)
+            links.extend(re.findall(r'<(?:a|img)\s+(?:href|src)="([^"]+)"', body))
+            for link in links:
                 if "://" in link:
                     continue
                 name, _, anchor = link.partition("#")
