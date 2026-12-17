@@ -1,5 +1,7 @@
 # 平滑与动画
 
+[全部方法](methods.md) · [平滑与转场](methods/transitions.md) · [运动与节奏](methods/motion.md)
+
 先确定运动要解释的变化。页内先后出现用对象动画。相邻页之间同一对象换位置、尺度或焦点时才用平滑（Morph）。用户只要静态稿就保留可独立读懂的终态。
 
 <a id="morph"></a>

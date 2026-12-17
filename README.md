@@ -6,9 +6,9 @@
 
 **让 AI Agent 用画面的变化，讲清一个问题。**
 
-从 287 条设计笔记里主动选技法，把构图、裁切与 PowerPoint 平滑动效做进可编辑的幻灯片。
+从封面构图到跨页动效，Agent 从 **6 类、92 种方法**中选择合适的做法，交付可编辑的 PPT。
 
-[下载 Skill](https://github.com/liixnglinb/ppt-design-inspiration-skill/archive/refs/heads/main.zip)　 · 　[下载演示 PPTX](https://github.com/liixnglinb/ppt-design-inspiration-skill/raw/refs/heads/main/assets/parallax.pptx)　 · 　[浏览技法库](references/逐条索引.md)　 · 　[查看技能规则](SKILL.md)
+[下载 Skill](https://github.com/liixnglinb/ppt-design-inspiration-skill/archive/refs/heads/main.zip)　 · 　[下载演示 PPTX](https://github.com/liixnglinb/ppt-design-inspiration-skill/raw/refs/heads/main/assets/parallax.pptx)　 · 　[浏览设计方法](references/methods.md)　 · 　[查看技能规则](SKILL.md)
 
 <a href="references/creative.md"><img src=".github/preview/parallax.gif" width="740" alt="圆形观测窗打开，松树从月亮前掠过，远处的雪山只移动了一小段，月亮留在原位"></a>
 
@@ -25,7 +25,7 @@
 | ![月亮、雪峰与松树分层显示，并标出各自的画面位移](.github/preview/layers.png) | ![俯视图中观察点 A 和 B 保持不变，两条视线在远处相交](.github/preview/angle.png) |
 | 在宽 1280 像素的模拟画面中，松树移了 780 像素，雪峰只移了 66 像素。 | 保持脚步之间的距离不变，让目标逐渐远离。两条视线的夹角随之变小。 |
 
-这段演示组合了第 **251** 集的圆窗揭幕、第 **158** 集的分层视差、第 **8** 集的拆分和第 **97** 集的多状态平滑。[查看分镜、对象名与时间参数 →](references/creative.md)
+这段演示用了四种方法。**圆窗揭幕**把注意力引向月亮，**分层视差**让远近差异显现，**拆分组装**把景物逐层摊开，最后用**多状态平滑**演示夹角怎样变化。[查看分镜、对象名与时间参数 →](references/creative.md)
 
 ## 快速开始
 
@@ -41,18 +41,22 @@ git clone https://github.com/liixnglinb/ppt-design-inspiration-skill.git "$HOME/
 
 > 用 $ppt-design-inspiration 给学校摄影社做 4 页可编辑的 PPT，讲清楚裁切怎样改变一张照片的故事。只用我上传的这张站台照，先让大家猜，再揭晓全景。请附放映预览。
 
-你只需提供材料、听众和交付要求。即使没有指定集号，技能也要求 Agent 查阅原笔记和对应做法，先做最关键的一段，再检查成品。例如这张站台照可以固定人物，让画框先露出送别的人，再露出进站的车。观众会发现，自己对同一个表情有了两种解读。
+你只需提供材料、听众和交付要求。Agent 会为不同部分查找方法，先做最关键的一段，再检查成品。例如这张站台照可以固定人物，让画框先露出送别的人，再露出进站的车。观众会发现，自己对同一个表情有了两种解读。
 
-## 按你想讲的内容找技法
+## 6 类设计问题，92 种方法
 
-| 想让观众看懂什么 | 可以怎么做 | 从这里开始 |
-| --- | --- | --- |
-| 改造前后，哪里变了？ | 对齐同一处地标，滑动裁切边界，在原位置比较两张照片 | [第 11、28 集 · 前后对照](references/layout.md#compare) |
-| 这件产品如何装起来？ | 固定机身，沿装配方向拆出零件，再依次归位 | [第 8、97 集 · 对象配对](references/motion.md#morph) |
-| 一组作品中，哪件值得细看？ | 把选中的缩略图扩成满版，再回到原来的位置 | [第 20、26 集 · 焦点轮换](references/layout.md#focus) |
-| 怎样从全景里找到一个细节？ | 锁定同一处坐标，用局部放大镜呈现纹理 | [第 55 集 · 图片裁切](references/image.md#crop) |
-| 一段历程的转折在哪里？ | 保留完整时间轴，推近关键节点，再回到全局 | [第 1 集 · 时间轴](references/structure.md#timeline) |
-| 几组数据之间能直接比较吗？ | 让所有小图共用轴范围、刻度与类别顺序 | [第 219 集 · 比较尺度](references/data.md#scale) |
+按主要操作和验收方式归类。相同动作换一张照片、换个题材或调整时长，保留为同一方法的不同用法。[打开全部方法速查表 →](references/methods.md)
+
+| 制作环节 | 方法数 | 想让观众看懂什么 | 可以怎么做 |
+| --- | ---: | --- | --- |
+| [版式与焦点](references/methods/layout.md) | 18 | 改造前后，哪里变了？ | [滑动裁切对照](references/methods/layout.md#method-11)让地标固定，只移动分界线 |
+| [图像与空间](references/methods/image.md) | 15 | 远近景物的运动有什么不同？ | [分层视差](references/methods/image.md#method-158)让近景比远景移动得更远 |
+| [结构与路径](references/methods/structure.md) | 12 | 历程中的转折在哪里？ | [时间轴推进](references/methods/structure.md#method-1)从全局推近到关键节点 |
+| [数据与比较](references/methods/data.md) | 14 | 几组数据能直接比较吗？ | [同尺度小多图](references/methods/data.md#method-219)统一轴范围和类别次序 |
+| [平滑与转场](references/methods/transitions.md) | 15 | 产品是怎么装起来的？ | [拆分组装](references/methods/transitions.md#method-8)让零件沿安装方向归位 |
+| [运动与节奏](references/methods/motion.md) | 18 | 指针怎样绕指定位置转动？ | [偏轴旋转](references/methods/motion.md#method-18)用透明占位物固定支点 |
+
+每种方法都写明**具体做法和验收条件**。展开方法下的记录，还能查到相关变体、已有参数和操作建议。
 
 只交 PDF、限制页数或必须保留模板时，技能会按限制选择静态对照、构图或页内动画。[看看同一份图书馆数据如何做成简报、通知和现场演示。](references/briefs.md)
 
@@ -70,12 +74,16 @@ git clone https://github.com/liixnglinb/ppt-design-inspiration-skill.git "$HOME/
 </details>
 
 <details>
-<summary><strong>本地工具</strong>　检索笔记、写入平滑、检查主体位移</summary>
+<summary><strong>本地工具</strong>　检索方法、写入平滑、检查主体位移</summary>
 
-在仓库根目录使用 Python 3.9 或更高版本运行。脚本只依赖标准库。可以一次查询多个集号，多个文字关键词则须同时命中。
+在仓库根目录使用 Python 3.9 或更高版本运行。脚本只依赖标准库。用 `--scenes` 查看常见任务，用 `--section` 限定分类，用 `--details` 展开对应记录。多个关键词须同时命中。
 
 ```sh
-python scripts/find.py 8 97 158 251
+python scripts/find.py
+python scripts/find.py --scenes
+python scripts/find.py 个人简介 --limit 3
+python scripts/find.py 产品演示 --section transitions
+python scripts/find.py 分层视差 --details
 python scripts/find.py 卡片 高亮
 python scripts/pptx.py check assets/parallax.pptx --moves "3:!!近松" "3:!!雪山"
 ```
@@ -89,4 +97,4 @@ python scripts/pptx.py check assets/parallax.pptx --moves "3:!!近松" "3:!!雪�
 ## 能力与来源
 
 - **制作与播放**　技能提供设计流程、技法库、可编辑样稿和辅助脚本。生成 PPTX、导出视频与实际试播取决于 Agent 可用的工具。检查脚本能核对对象的位置和尺寸，实际遮挡、节奏与兼容性仍需放映确认。
-- **资料来源**　仓库原始笔记整理自 RonniePPT《PPT设计灵感》，覆盖 287 个集号。前 30 条记录较详细，其余多为题名。[完整索引](references/逐条索引.md)将原笔记和本项目补充的应用建议分栏呈现。示例与参数为本项目制作，未逐集复核原视频。
+- **方法整理**　分类、操作说明、验收条件和演示样稿由本项目整理制作。学习笔记源自 RonniePPT《PPT设计灵感》，[方法库](references/methods.md)保留原记录与补充建议，方便核对具体做法。

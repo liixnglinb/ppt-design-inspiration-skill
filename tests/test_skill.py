@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "assets/focus.pptx"
 SCRIPT = ROOT / "scripts/pptx.py"
 sys.path.insert(0, str(ROOT / "scripts"))
-from find import entries, search
+from find import SECTIONS, SUGGESTIONS, entries, methods, search
 from pptx import NS, slide_paths
 
 
@@ -22,11 +22,41 @@ class LibraryTest(unittest.TestCase):
         self.assertEqual([i for i, _, _ in rows], list(range(1, 288)))
         self.assertTrue(all(note and tip for _, note, tip in rows))
         self.assertEqual([r.split()[0] for r in search(["第149集、287"])], ["149", "287"])
-        self.assertTrue(any(r.startswith("104 ") for r in search(["卡片", "高亮"])))
+        self.assertTrue(any(r.startswith("104 ") for r in search(["104", "卡片", "高亮"])))
         self.assertFalse(list(search(["288"])))
 
+    def test_method_coverage(self):
+        library = list(methods())
+        self.assertEqual(len(library), 92)
+        self.assertEqual(len({m.name for m in library}), len(library))
+        self.assertTrue(all(m.action and m.check and m.notes for m in library))
+        # Every original record, including its wording, parameters and guide link,
+        # must be present exactly once, regardless of its new category.
+        self.assertEqual(sorted(note for m in library for note in m.notes), list(entries()))
+        overview = (ROOT / "references/methods.md").read_text(encoding="utf-8")
+        for slug, heading in SECTIONS.items():
+            items = list(methods(slug))
+            self.assertEqual(items, list(methods(heading)))
+            self.assertIn(f"[{heading}](methods/{slug}.md) | {len(items)} |", overview)
+            for m in items:
+                self.assertIn(f"[{m.name}](methods/{slug}.md#method-{m.notes[0][0]})", overview)
+                self.assertIn(m.name, next(search([m.name], slug)))
+
+    def test_search_by_task(self):
+        for task, choices in SUGGESTIONS.items():
+            matches = list(search([task]))
+            for choice, hit in zip(choices, matches):
+                self.assertIn("】" + choice + "  →", hit)
+            self.assertGreaterEqual(len(matches), len(choices))
+        self.assertIn("卡片轮流高亮", next(search(["卡片", "高亮"])))
+        self.assertIn("分层视差", next(search(["视差"], "image")))
+        self.assertFalse(list(search(["分层视差"], "data")))
+        self.assertIn("150%/400%/9999%", next(search(["字内穿越"], details=True)))
+        self.assertEqual(len(list(search(["页面卷曲"]))), 1)
+        self.assertIn("虚化", next(search(["毛玻璃"], details=True)))
+
     def test_local_links(self):
-        for file in [ROOT / "SKILL.md", *ROOT.glob("README*.md"), *ROOT.glob("references/*.md")]:
+        for file in [ROOT / "SKILL.md", *ROOT.glob("README*.md"), *ROOT.glob("references/**/*.md")]:
             body = file.read_text(encoding="utf-8")
             links = re.findall(r"\]\(([^)]+)\)", body)
             links.extend(re.findall(r'<(?:a|img)\s+(?:href|src)="([^"]+)"', body))

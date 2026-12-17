@@ -6,9 +6,9 @@
 
 **An agent skill for explaining ideas through motion in PowerPoint.**
 
-The agent searches 287 indexed notes, chooses a visual technique, and applies it to an editable presentation.
+The agent selects from **92 methods across 6 categories** to design editable slides, from the opening image to the final transition.
 
-[Download the skill](https://github.com/liixnglinb/ppt-design-inspiration-skill/archive/refs/heads/main.zip)　 · 　[Download the demo deck](https://github.com/liixnglinb/ppt-design-inspiration-skill/raw/refs/heads/main/assets/parallax.pptx)　 · 　[Browse the index](references/逐条索引.md)
+[Download the skill](https://github.com/liixnglinb/ppt-design-inspiration-skill/archive/refs/heads/main.zip)　 · 　[Download the demo deck](https://github.com/liixnglinb/ppt-design-inspiration-skill/raw/refs/heads/main/assets/parallax.pptx)　 · 　[Browse the methods](references/methods.md)
 
 <a href="references/creative.md"><img src=".github/preview/parallax.gif" width="740" alt="An aperture opens onto a mountain lake. A pine moves past the moon while the mountains barely shift."></a>
 
@@ -41,22 +41,29 @@ Alternatively, [download the ZIP](https://github.com/liixnglinb/ppt-design-inspi
 
 You can leave the technique selection to the agent. For this photo, it could keep the traveler still while the frame reveals the people waving goodbye on one side, then the arriving train on the other. For a static handout, it could show both crops side by side.
 
-## Explore the collection
+## Find a method for each part of the deck
 
-| Goal | Technique | Guide |
-| --- | --- | --- |
-| Compare before and after | Align landmarks and slide the crop boundary | [Layout](references/layout.md#compare) |
-| Explain an assembly | Separate components along their mounting axes and bring them back | [Morph](references/motion.md#morph) |
-| Inspect a detail | Magnify a region without drifting away from the source point | [Images](references/image.md#crop) |
-| Follow a milestone | Move from the timeline to a single event and back | [Structure](references/structure.md#timeline) |
-| Compare groups | Use common scales and category order across small multiples | [Data](references/data.md#scale) |
+The [method library](references/methods.md) groups variations by their main operation and how the result is checked. A change of subject, color, or timing alone counts as a variation. Each method includes instructions, a visual check, and expandable notes.
+
+| Category | Methods | Example |
+| --- | ---: | --- |
+| [Layout and focus](references/methods/layout.md) | 18 | Align landmarks and slide a crop boundary across two photos. |
+| [Images and depth](references/methods/image.md) | 15 | Give near and distant layers different travel distances. |
+| [Structure and paths](references/methods/structure.md) | 12 | Move from a timeline to one milestone and back. |
+| [Data and comparisons](references/methods/data.md) | 14 | Use common scales across small multiples. |
+| [Morph and transitions](references/methods/transitions.md) | 15 | Separate components along their mounting axes and reassemble them. |
+| [Motion and timing](references/methods/motion.md) | 18 | Move a rotation pivot using a transparent spacer. |
 
 ## Local tools
 
-Run these commands from the repository root with Python 3.9 or later. The scripts use only the standard library.
+Run these commands from the repository root with Python 3.9 or later. The scripts use only the standard library. Use `--scenes` for common tasks. The examples below look up a personal introduction, product transitions, and parallax.
 
 ```sh
-python scripts/find.py 8 97 158 251
+python scripts/find.py
+python scripts/find.py --scenes
+python scripts/find.py 个人简介 --limit 3
+python scripts/find.py 产品演示 --section transitions
+python scripts/find.py 视差 --details
 python scripts/pptx.py check assets/parallax.pptx --moves "3:!!近松" "3:!!雪山"
 python -m unittest discover -s tests
 ```
@@ -65,4 +72,4 @@ The [Morph helper](references/motion.md#morph) can add transitions to prepared s
 
 ## Source notes
 
-The original notes cover 287 entries from RonniePPT’s 《PPT设计灵感》 series. The first 30 contain more detail. Most later entries are titles. The [index](references/逐条索引.md) separates those notes from this project's application tips. The examples and timings were developed for this project. The source videos have not been individually verified.
+This project developed the classification, instructions, verification criteria, and demo. The [method library](references/methods.md) preserves the existing study notes on RonniePPT’s 《PPT设计灵感》 alongside the project’s application tips.

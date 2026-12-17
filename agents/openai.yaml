@@ -1,4 +1,4 @@
 interface:
   display_name: "PPT 设计灵感"
-  short_description: "从 287 条技法中主动选用创意构图与主体动效，制作可编辑 PPT 并验收效果"
-  default_prompt: "请用 $ppt-design-inspiration 根据我的材料做一份可编辑 PPT。主动查库并把合适的技法用到关键页，先做最有表现力的一段，检查成品并指出哪里能看到效果。"
+  short_description: "从 6 类、92 种方法中按需选择构图与动效，制作可编辑 PPT 并检查放映效果"
+  default_prompt: "请用 $ppt-design-inspiration 根据我的材料做一份可编辑 PPT。按各部分的需要查找并使用设计方法，先做最有表现力的一段，检查成品并指出哪里能看到效果。"
